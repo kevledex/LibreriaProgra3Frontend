@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Catálogo · Gestión de Librería</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        /* ============================================
+           TOKENS DE DISEÑO
+        ============================================ */
+        :root {
+            --bg: #13151a;
+            --bg-elevado: #1a1d24;
+            --superficie: #1c1f26;
+            --superficie-alta: #232730;
+            --borde: #2b2e37;
+            --borde-suave: #22252c;
+            --texto: #e9e6df;
+            --texto-tenue: #9a9690;
+            --texto-fantasma: #5e5b56;
+
+            --acento: #d4a657;
+            --acento-fuerte: #e8bc6f;
+            --acento-tinta: #13151a;
+
+            --sage: #7a9b85;
+            --sage-fuerte: #93b59e;
+
+            --rojo: #d6755f;
+            --rojo-fuerte: #e08e7a;
+
+            --per: #d4a657;
+            --aut: #7a93b5;
+            --cat: #93b57a;
+            --lib: #c07a9b;
+
+            --sombra: 0 8px 24px -8px rgba(0, 0, 0, 0.45);
+            --sombra-grande: 0 20px 40px -16px rgba(0, 0, 0, 0.55);
+
+            --display: 'Fraunces', serif;
+            --cuerpo: 'Inter', sans-serif;
+            --mono: 'JetBrains Mono', monospace;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--cuerpo);
+            background: var(--bg);
+            color: var(--texto);
+            margin: 0;
+            min-height: 100vh;
+            background-image:
+                radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--acento) 7%, transparent), transparent 45%),
+                radial-gradient(circle at 90% 100%, color-mix(in srgb, var(--sage) 6%, transparent), transparent 50%);
+        }
+
+        ::selection {
+            background: color-mix(in srgb, var(--acento) 35%, transparent);
+        }
+
+        /* Scrollbar discreto */
+        ::-webkit-scrollbar {
+            width: 10px;
+            height: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--borde);
+            border-radius: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--texto-fantasma);
+        }
+
+        .envoltorio {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.75rem 1.25rem 3rem;
+        }
+
+        @media (min-width: 768px) {
+            .envoltorio {
+                padding: 2.5rem 2rem 4rem;
+            }
+        }
+
+        /* ============================================
+           ENCABEZADO
+        ============================================ */
+        .encabezado {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            padding-bottom: 1.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--borde-suave);
+        }
+
+        .marca {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .marca-icono {
+            width: 3rem;
+            height: 3rem;
+            border-radius: 10px;
+            background: linear-gradient(150deg, var(--acento), var(--acento-fuerte));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--sombra);
+            flex-shrink: 0;
+            transform: rotate(-4deg);
+            transition: transform 0.3s ease;
+        }
+
+        .marca:hover .marca-icono {
+            transform: rotate(0deg) scale(1.04);
+        }
+
+        .marca-icono svg {
+            width: 1.6rem;
+            height: 1.6rem;
+            color: var(--acento-tinta);
+        }
+
+        .marca h1 {
+            font-family: var(--display);
+            font-size: 1.7rem;
+            font-weight: 600;
+            margin: 0;
+            line-height: 1.1;
+            letter-spacing: -0.01em;
+        }
+
+        .marca p {
+            margin: 0.2rem 0 0;
+            font-size: 0.82rem;
+            color: var(--texto-tenue);
+            letter-spacing: 0.02em;
+        }
+
+        /* ============================================
+           LAYOUT PRINCIPAL
+        ============================================ */
+        .panel-principal {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 1024px) {
+            .panel-principal {
+                grid-template-columns: 380px 1fr;
+                align-items: start;
+            }
+        }
+
+        .tarjeta-panel {
+            background: var(--superficie);
+            border: 1px solid var(--borde);
+            border-radius: 16px;
+            padding: 1.4rem;
+            box-shadow: var(--sombra);
+        }
+
+        .panel-titulo {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            font-family: var(--display);
+            font-size: 1.05rem;
+            font-weight: 600;
+            margin-bottom: 1.1rem;
+        }
+
+        .panel-titulo svg {
+            width: 1.15rem;
+            height: 1.15rem;
+        }
+
+        .panel-titulo.acento-per {
+            color: var(--per);
+        }
+
+        .panel-titulo.acento-rojo {
+            color: var(--rojo);
+        }
+
+        .panel-titulo.acento-indigo {
+            color: var(--acento);
+        }
+
+        /* ============================================
+           TABS con indicador deslizante
+        ============================================ */
+        .tabs {
+            position: relative;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            background: var(--bg-elevado);
+            border: 1px solid var(--borde-suave);
+            border-radius: 10px;
+            padding: 4px;
+            margin-bottom: 1.1rem;
+        }
+
+        .tab-indicador {
+            position: absolute;
+            top: 4px;
+            left: 4px;
+            height: calc(100% - 8px);
+            background: var(--superficie-alta);
+            border-radius: 7px;
+            box-shadow: var(--sombra);
+            transition: transform 0.35s cubic-bezier(.5, 0, .15, 1), width 0.35s cubic-bezier(.5, 0, .15, 1);
+            z-index: 1;
+        }
+
+        .tab-btn {
+            position: relative;
+            z-index: 2;
+            background: none;
+            border: none;
+            font-family: var(--cuerpo);
+            font-size: 0.82rem;
+            font-weight: 600;
+            padding: 0.5rem 0.4rem;
+            color: var(--texto-tenue);
+            cursor: pointer;
+            border-radius: 7px;
+            transition: color 0.25s ease;
+            white-space: nowrap;
+        }
+
+        .tab-btn:hover {
+            color: var(--texto);
+        }
+
+        .tab-btn.active {
+            color: var(--acento-fuerte);
+        }
+
+        /* ============================================
+           FORMULARIOS
+        ============================================ */
+        .form-section {
+            display: none !important;
+        }
+
+        .form-section.active {
+            display: flex !important;
+        }
+
+        @keyframes entrar-suave {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .entrada-anim {
+            animation: entrar-suave 0.3s ease;
+        }
+
+        @keyframes sacudida {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-6px);
+            }
+
+            40% {
+                transform: translateX(5px);
+            }
+
+            60% {
+                transform: translateX(-3px);
+            }
+
+            80% {
+                transform: translateX(2px);
+            }
+        }
+
+        .sacudir {
+            animation: sacudida 0.35s ease;
+        }
+
+        .campo {
+            width: 100%;
+            background: var(--bg-elevado);
+            border: 1px solid var(--borde);
+            border-radius: 9px;
+            padding: 0.65rem 0.8rem;
+            font-size: 0.88rem;
+            color: var(--texto);
+            font-family: var(--cuerpo);
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.15s ease;
+        }
+
+        .campo::placeholder {
+            color: var(--texto-fantasma);
+        }
+
+        .campo:focus {
+            outline: none;
+            border-color: var(--acento);
+            box-shadow: 0 0 0 3px color-mix(in srgb, var(--acento) 18%, transparent);
+        }
+
+        .campo:focus-visible {
+            transform: translateY(-1px);
+        }
+
+        textarea.campo {
+            resize: vertical;
+            min-height: 4.5rem;
+            font-family: var(--cuerpo);
+        }
+
+        .grupo-campos {
+            display: flex;
+            flex-direction: column;
+            gap: 0.65rem;
+        }
+
+        .fila-dos {
+            display: flex;
+            gap: 0.65rem;
+        }
+
+        .fila-dos>* {
+            width: 50%;
+        }
+
+        .etiqueta-mini {
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--texto-fantasma);
+            margin-bottom: 0.3rem;
+            display: block;
+        }
+
+        /* ============================================
+           BOTONES
+        ============================================ */
+        .btn {
+            font-family: var(--cuerpo);
+            font-size: 0.85rem;
+            font-weight: 600;
+            padding: 0.65rem 1rem;
+            border-radius: 9px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            transition: transform 0.15s cubic-bezier(.34, 1.56, .64, 1), box-shadow 0.2s ease, background 0.2s ease, filter 0.2s ease;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn svg {
+            width: 1rem;
+            height: 1rem;
+        }
+
+        .btn-primario {
+            background: linear-gradient(150deg, var(--acento-fuerte), var(--acento));
+            color: var(--acento-tinta);
+            box-shadow: var(--sombra);
+        }
+
+        .btn-primario:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+        }
+
+        .btn-secundario {
+            background: var(--bg-elevado);
+            color: var(--texto);
+            border-color: var(--borde);
+        }
+
+        .btn-secundario:hover {
+            background: var(--superficie-alta);
+            border-color: var(--texto-fantasma);
+            transform: translateY(-1px);
+        }
+
+        .btn-peligro {
+            width: 100%;
+            background: color-mix(in srgb, var(--rojo) 14%, var(--superficie));
+            color: var(--rojo-fuerte);
+            border-color: color-mix(in srgb, var(--rojo) 35%, transparent);
+        }
+
+        .btn-peligro:hover {
+            background: color-mix(in srgb, var(--rojo) 22%, var(--superficie));
+            transform: translateY(-1px);
+        }
+
+        .fila-botones {
+            display: flex;
+            gap: 0.6rem;
+            margin-top: 1.1rem;
+        }
+
+        .fila-botones .btn {
+            flex: 1;
+        }
+
+        /* ============================================
+           SUB-TABS: Crear / Actualizar
+        ============================================ */
+        .tabs-modo {
+            grid-template-columns: repeat(2, 1fr);
+            margin-bottom: 0.9rem;
+        }
+
+        .tabs-modo .tab-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+        }
+
+        .tabs-modo .tab-btn svg {
+            width: 0.95rem;
+            height: 0.95rem;
+        }
+
+        /* ============================================
+           BUSCADOR DE ID (modo actualizar)
+        ============================================ */
+        .buscador-id {
+            display: none;
+            margin-bottom: 0.9rem;
+        }
+
+        .buscador-id.visible {
+            display: block;
+        }
+
+        .fila-buscador {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .fila-buscador .campo {
+            flex: 1;
+        }
+
+        .btn-buscar {
+            flex-shrink: 0;
+            white-space: nowrap;
+        }
+
+        /* ============================================
+           INSIGNIA DE EDICIÓN ACTIVA
+        ============================================ */
+        .insignia-edicion {
+            display: none;
+            align-items: center;
+            gap: 0.5rem;
+            background: color-mix(in srgb, var(--acento) 14%, var(--superficie));
+            border: 1px solid color-mix(in srgb, var(--acento) 35%, transparent);
+            color: var(--acento-fuerte);
+            border-radius: 9px;
+            padding: 0.55rem 0.7rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.9rem;
+            animation: entrar-suave 0.3s ease;
+        }
+
+        .insignia-edicion.visible {
+            display: flex;
+        }
+
+        .insignia-edicion svg {
+            width: 1.05rem;
+            height: 1.05rem;
+            flex-shrink: 0;
+        }
+
+        .insignia-edicion span {
+            flex: 1;
+        }
+
+        .insignia-cerrar {
+            background: none;
+            border: none;
+            color: var(--acento-fuerte);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 6px;
+            transition: background 0.2s ease, transform 0.15s ease;
+            flex-shrink: 0;
+        }
+
+        .insignia-cerrar:hover {
+            background: color-mix(in srgb, var(--acento) 22%, transparent);
+            transform: rotate(90deg);
+        }
+
+        .insignia-cerrar svg {
+            width: 0.85rem;
+            height: 0.85rem;
+        }
+
+        /* Formulario deshabilitado hasta cargar un registro en modo actualizar */
+        .formularios-bloqueado.bloqueado {
+            opacity: 0.45;
+            pointer-events: none;
+            filter: saturate(0.5);
+            transition: opacity 0.25s ease, filter 0.25s ease;
+        }
+
+        .btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            filter: saturate(0.6);
+        }
+
+        .btn:disabled:hover {
+            transform: none;
+            filter: saturate(0.6);
+        }
+
+        /* ============================================
+           FEEDBACK
+        ============================================ */
+        .feedback {
+            font-size: 0.78rem;
+            font-weight: 500;
+            margin-top: 0.85rem;
+            height: 0;
+            overflow: hidden;
+            opacity: 0;
+            transform: translateY(-4px);
+            transition: opacity 0.25s ease, transform 0.25s ease, height 0.25s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            border-radius: 8px;
+        }
+
+        .feedback-visible {
+            height: auto;
+            opacity: 1;
+            transform: translateY(0);
+            padding: 0.5rem 0.7rem;
+        }
+
+        .feedback-exito {
+            background: color-mix(in srgb, var(--sage) 16%, transparent);
+            color: var(--sage-fuerte);
+        }
+
+        .feedback-error {
+            background: color-mix(in srgb, var(--rojo) 16%, transparent);
+            color: var(--rojo-fuerte);
+        }
+
+        .feedback-alerta {
+            background: color-mix(in srgb, var(--acento) 16%, transparent);
+            color: var(--acento-fuerte);
+        }
+
+        /* ============================================
+           ELIMINAR
+        ============================================ */
+        .fila-eliminar {
+            display: flex;
+            gap: 0.6rem;
+            margin-bottom: 0.9rem;
+        }
+
+        .select-tipo {
+            width: 45%;
+            background: var(--bg-elevado);
+            border: 1px solid var(--borde);
+            border-radius: 9px;
+            padding: 0.65rem 0.6rem;
+            color: var(--texto);
+            font-size: 0.85rem;
+            font-family: var(--cuerpo);
+            cursor: pointer;
+        }
+
+        .select-tipo:focus {
+            outline: none;
+            border-color: var(--rojo);
+        }
+
+        /* ============================================
+           VISUALIZADOR / FICHAS DE CATÁLOGO
+        ============================================ */
+        .grid-section {
+            display: none;
+        }
+
+        .grid-section.active {
+            display: grid;
+        }
+
+        .rejilla-fichas {
+            grid-template-columns: repeat(1, 1fr);
+            gap: 0.9rem;
+        }
+
+        @media (min-width: 640px) {
+            .rejilla-fichas {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (min-width: 1280px) {
+            #grid-lib.rejilla-fichas {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @keyframes ficha-entrar {
+            from {
+                opacity: 0;
+                transform: translateY(10px) scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .ficha {
+            position: relative;
+            background: var(--bg-elevado);
+            border: 1px solid var(--borde);
+            border-radius: 13px;
+            padding: 1rem 1rem 1rem 1.15rem;
+            overflow: hidden;
+            animation: ficha-entrar 0.4s ease backwards;
+            transition: transform 0.22s cubic-bezier(.34, 1.4, .64, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+        }
+
+        .ficha:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--sombra-grande);
+            border-color: var(--texto-fantasma);
+        }
+
+        .ficha::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.7rem;
+            bottom: 0.7rem;
+            width: 4px;
+            border-radius: 0 3px 3px 0;
+        }
+
+        .ficha-per::before {
+            background: var(--per);
+        }
+
+        .ficha-aut::before {
+            background: var(--aut);
+        }
+
+        .ficha-cat::before {
+            background: var(--cat);
+        }
+
+        .ficha-lib::before {
+            background: var(--lib);
+        }
+
+        .ficha-sello {
+            display: inline-block;
+            font-family: var(--mono);
+            font-size: 0.66rem;
+            font-weight: 500;
+            letter-spacing: 0.03em;
+            padding: 0.18rem 0.5rem;
+            border-radius: 5px;
+            margin-bottom: 0.6rem;
+            transform: rotate(-1.2deg);
+            border: 1px dashed currentColor;
+        }
+
+        .ficha-per .ficha-sello,
+        .ficha-per~.ficha-sello {
+            color: var(--per);
+        }
+
+        .ficha-per .ficha-sello {
+            color: var(--per);
+        }
+
+        .ficha-aut .ficha-sello {
+            color: var(--aut);
+        }
+
+        .ficha-cat .ficha-sello {
+            color: var(--cat);
+        }
+
+        .ficha-lib .ficha-sello {
+            color: var(--lib);
+        }
+
+        .ficha-cuerpo {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .ficha-titulo {
+            font-family: var(--display);
+            font-size: 1rem;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .ficha-bio {
+            font-size: 0.82rem;
+            color: var(--texto-tenue);
+            line-height: 1.45;
+            margin: 0;
+            display: -webkit-box;
+            -webkit-line-clamp: 3;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .ficha-meta {
+            font-size: 0.76rem;
+            color: var(--texto-tenue);
+            margin: 0;
+        }
+
+        .ficha-meta strong {
+            color: var(--texto);
+            font-weight: 600;
+        }
+
+        .ficha-isbn {
+            font-family: var(--mono);
+            font-size: 0.74rem;
+            color: var(--texto-fantasma);
+            margin: 0;
+        }
+
+        .ficha-tag {
+            font-size: 0.62rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--texto-tenue);
+            background: var(--superficie);
+            border: 1px solid var(--borde);
+            padding: 0.18rem 0.45rem;
+            border-radius: 5px;
+            white-space: nowrap;
+        }
+
+        .ficha-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.74rem;
+            color: var(--acento-fuerte);
+            text-decoration: none;
+            margin-top: 0.2rem;
+            max-width: 100%;
+        }
+
+        .ficha-link span {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .ficha-link:hover {
+            text-decoration: underline;
+        }
+
+        .ficha-link-vacio {
+            font-size: 0.74rem;
+            color: var(--texto-fantasma);
+            font-style: italic;
+        }
+
+        .ficha-pie {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-top: 0.3rem;
+        }
+
+        .ficha-precio {
+            font-family: var(--mono);
+            font-size: 0.88rem;
+            color: var(--sage-fuerte);
+            font-weight: 600;
+            margin: 0.15rem 0 0;
+        }
+
+        .ficha-stock {
+            font-size: 0.66rem;
+            font-weight: 700;
+            padding: 0.25rem 0.5rem;
+            border-radius: 6px;
+            background: color-mix(in srgb, var(--sage) 16%, transparent);
+            color: var(--sage-fuerte);
+            white-space: nowrap;
+        }
+
+        .ficha-stock-bajo {
+            background: color-mix(in srgb, var(--rojo) 16%, transparent);
+            color: var(--rojo-fuerte);
+        }
+
+        .estado-vacio {
+            grid-column: 1 / -1;
+            border: 1.5px dashed var(--borde);
+            border-radius: 14px;
+            padding: 2.5rem 1.5rem;
+            text-align: center;
+            color: var(--texto-fantasma);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .estado-vacio svg {
+            color: var(--texto-fantasma);
+        }
+
+        .estado-vacio p {
+            margin: 0;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .badge-contador {
+            font-family: var(--mono);
+            font-size: 0.68rem;
+            background: var(--bg-elevado);
+            border: 1px solid var(--borde);
+            color: var(--texto-tenue);
+            padding: 0.15rem 0.5rem;
+            border-radius: 20px;
+        }
+
+        .visualizador-min-h {
+            min-height: 560px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="envoltorio">
+
+        <header class="encabezado">
+            <div class="marca">
+                <div class="marca-icono">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                </div>
+                <div>
+                    <h1>Catálogo de Librería</h1>
+                    <p>Panel de fichas · perfiles, autores, categorías y libros</p>
+                </div>
+            </div>
+        </header>
+
+        <div class="panel-principal">
+
+            <!-- ===================== COLUMNA IZQUIERDA ===================== -->
+            <div style="display:flex; flex-direction:column; gap:1.5rem;">
+
+                <div class="tarjeta-panel">
+                    <div class="panel-titulo acento-indigo">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                        </svg>
+                        Gestión de registros
+                    </div>
+
+                    <div class="tabs" id="tabs-form">
+                        <div class="tab-indicador" id="indicator-form"></div>
+                        <button class="tab-btn active" data-valor="per"
+                            onclick="cambiarFormulario(this)">Perfil</button>
+                        <button class="tab-btn" data-valor="aut" onclick="cambiarFormulario(this)">Autor</button>
+                        <button class="tab-btn" data-valor="cat" onclick="cambiarFormulario(this)">Categoría</button>
+                        <button class="tab-btn" data-valor="lib" onclick="cambiarFormulario(this)">Libro</button>
+                    </div>
+
+                    <!-- Sub-selector: Crear nuevo vs Actualizar existente -->
+                    <div class="tabs tabs-modo" id="tabs-modo">
+                        <div class="tab-indicador" id="indicator-modo"></div>
+                        <button class="tab-btn active" data-valor="crear" onclick="cambiarModo(this)">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                            Crear nuevo
+                        </button>
+                        <button class="tab-btn" data-valor="actualizar" onclick="cambiarModo(this)">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round"
+                                    d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+                            </svg>
+                            Actualizar existente
+                        </button>
+                    </div>
+
+                    <!-- Buscador de ID: solo visible en modo actualizar -->
+                    <div id="buscador-actualizar" class="buscador-id">
+                        <div class="fila-buscador">
+                            <input type="number" id="buscar-id" placeholder="ID del registro a editar" class="campo">
+                            <button onclick="buscarRegistro()" class="btn btn-secundario btn-buscar">
+                                <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                    <path stroke-linecap="round" stroke-linejoin="round"
+                                        d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+                                </svg>
+                                Buscar
+                            </button>
+                        </div>
+                        <div id="buscador-feedback" class="feedback"></div>
+                    </div>
+
+                    <!-- Insignia de edición activa: solo visible tras cargar un registro -->
+                    <div id="insignia-edicion" class="insignia-edicion">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        <span>Editando registro <strong id="insignia-id">#0</strong></span>
+                        <button onclick="cancelarEdicion()" class="insignia-cerrar" title="Cancelar edición"
+                            aria-label="Cancelar edición">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div id="formularios-container" class="formularios-bloqueado">
+                        <div id="form-per" class="form-section active entrada-anim grupo-campos">
+                            <div>
+                                <span class="etiqueta-mini">Biografía</span>
+                                <textarea id="f-per-bio" placeholder="Reseña breve del perfil..."
+                                    class="campo"></textarea>
+                            </div>
+                            <div>
+                                <span class="etiqueta-mini">Sitio web</span>
+                                <input type="url" id="f-per-web" placeholder="https://..." class="campo">
+                            </div>
+                        </div>
+
+                        <div id="form-aut" class="form-section grupo-campos">
+                            <div>
+                                <span class="etiqueta-mini">Nombre</span>
+                                <input type="text" id="f-aut-nom" placeholder="Nombre" class="campo">
+                            </div>
+                            <div>
+                                <span class="etiqueta-mini">Apellido</span>
+                                <input type="text" id="f-aut-ape" placeholder="Apellido" class="campo">
+                            </div>
+                            <div>
+                                <span class="etiqueta-mini">Nacionalidad</span>
+                                <input type="text" id="f-aut-nac" placeholder="Ej: Ecuatoriana" class="campo">
+                            </div>
+                            <div>
+                                <span class="etiqueta-mini">ID del perfil</span>
+                                <input type="number" id="f-aut-per" placeholder="Ej: 2" class="campo">
+                            </div>
+                        </div>
+
+                        <div id="form-cat" class="form-section grupo-campos">
+                            <div>
+                                <span class="etiqueta-mini">Nombre de categoría</span>
+                                <input type="text" id="f-cat-nom" placeholder="Ej: Ciencia ficción" class="campo">
+                            </div>
+                            <div>
+                                <span class="etiqueta-mini">Descripción</span>
+                                <textarea id="f-cat-desc" placeholder="Descripción breve..." class="campo"></textarea>
+                            </div>
+                        </div>
+
+                        <div id="form-lib" class="form-section grupo-campos">
+                            <div>
+                                <span class="etiqueta-mini">Título del libro</span>
+                                <input type="text" id="f-lib-tit" placeholder="Título" class="campo">
+                            </div>
+                            <div>
+                                <span class="etiqueta-mini">ISBN</span>
+                                <input type="text" id="f-lib-isbn" placeholder="978-3-16-148410-0" class="campo">
+                            </div>
+                            <div class="fila-dos">
+                                <div>
+                                    <span class="etiqueta-mini">Precio ($)</span>
+                                    <input type="number" step="0.01" id="f-lib-pre" placeholder="0.00" class="campo">
+                                </div>
+                                <div>
+                                    <span class="etiqueta-mini">Stock</span>
+                                    <input type="number" id="f-lib-stock" placeholder="0" class="campo">
+                                </div>
+                            </div>
+                            <div>
+                                <span class="etiqueta-mini">ID del autor</span>
+                                <input type="number" id="f-lib-aut" placeholder="Ej: 1" class="campo">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="form-feedback" class="feedback"></div>
+
+                    <div class="fila-botones">
+                        <button id="btn-guardar" onclick="ejecutarAccion()" class="btn btn-primario">
+                            <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                            </svg>
+                            Guardar nuevo
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tarjeta-panel">
+                    <div class="panel-titulo acento-rojo">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        </svg>
+                        Eliminar registro
+                    </div>
+                    <div class="fila-eliminar">
+                        <select id="del-tipo" class="select-tipo">
+                            <option value="perfiles">Perfil</option>
+                            <option value="autores">Autor</option>
+                            <option value="categorias">Categoría</option>
+                            <option value="libros">Libro</option>
+                        </select>
+                        <input type="number" id="del-id" placeholder="ID a borrar" class="campo" style="width:55%;">
+                    </div>
+                    <button onclick="eliminarEntidadGlobal()" class="btn btn-peligro">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round"
+                                d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                        </svg>
+                        Ejecutar eliminación
+                    </button>
+                    <div id="purge-feedback" class="feedback"></div>
+                </div>
+            </div>
+
+            <!-- ===================== COLUMNA DERECHA (VISUALIZADOR) ===================== -->
+            <div class="tarjeta-panel visualizador-min-h">
+                <div
+                    style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem; margin-bottom:1.3rem;">
+                    <div class="panel-titulo acento-per" style="margin-bottom:0;">
+                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 10h16M4 14h16M4 18h16" />
+                        </svg>
+                        Visualizador de fichas
+                    </div>
+
+                    <div class="tabs" id="tabs-grid" style="flex:1; min-width:280px; max-width:420px;">
+                        <div class="tab-indicador" id="indicator-grid"></div>
+                        <button class="tab-btn active" data-valor="per" onclick="cambiarLista(this)">Perfiles <span
+                                class="badge-contador" id="count-per">0</span></button>
+                        <button class="tab-btn" data-valor="aut" onclick="cambiarLista(this)">Autores <span
+                                class="badge-contador" id="count-aut">0</span></button>
+                        <button class="tab-btn" data-valor="cat" onclick="cambiarLista(this)">Categorías <span
+                                class="badge-contador" id="count-cat">0</span></button>
+                        <button class="tab-btn" data-valor="lib" onclick="cambiarLista(this)">Libros <span
+                                class="badge-contador" id="count-lib">0</span></button>
+                    </div>
+                </div>
+
+                <div id="grid-per" class="grid-section rejilla-fichas active"></div>
+                <div id="grid-aut" class="grid-section rejilla-fichas"></div>
+                <div id="grid-cat" class="grid-section rejilla-fichas"></div>
+                <div id="grid-lib" class="grid-section rejilla-fichas"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
